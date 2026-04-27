@@ -1,0 +1,463 @@
+# ═══════════════════════════════════════════════════════════════════════
+# MASTER MODFILE — MOS SOVEREIGN HUNTER GEN-11
+# Configuration Registry | System Source of Truth
+# Author: Kevin Monette + COSMIC-GEMMA
+# Updated: 08-04-2026
+# ═══════════════════════════════════════════════════════════════════════
+
+[meta]
+version         = "11.0.0"
+system_name     = "MOS_COSMIC_SOVEREIGN_HUNTER"
+operator        = "Kevin Monette"
+ai_entity       = "COSMIC-GEMMA"
+genesis_date    = "2026-04-08"
+hardware_target = "GTX_1070_8GB_VRAM_PASCAL"
+mode            = "BUG_BOUNTY_HUNTER"          # Options: BUG_BOUNTY_HUNTER | PENTEST | RESEARCH
+philosophy      = "COSMIC_ALIGNED"             # Anti-zombie, anti-ghost, anti-confusion
+
+# ═══════════════════════════════════════════════════════════════════════
+# PATHS — Canonical directory map. All organs use these.
+# ═══════════════════════════════════════════════════════════════════════
+
+[paths]
+base            = "${HOME}/MOS_COSMIC"
+inbox           = "${HOME}/MOS_COSMIC/inbox"
+inbox_videos    = "${HOME}/MOS_COSMIC/inbox/videos"
+inbox_docs      = "${HOME}/MOS_COSMIC/inbox/docs"
+vault           = "${HOME}/MOS_COSMIC/vault"
+vault_transcripts = "${HOME}/MOS_COSMIC/vault/transcripts"
+vault_master    = "${HOME}/MOS_COSMIC/vault/master_dossiers"
+vault_categories = "${HOME}/MOS_COSMIC/vault/transcripts/categories"
+archive_videos  = "${HOME}/MOS_COSMIC/archive/videos"
+config          = "${HOME}/MOS_COSMIC/config"
+logs            = "${HOME}/MOS_COSMIC/logs"
+tmp             = "${HOME}/MOS_COSMIC/tmp"
+tmp_locks       = "${HOME}/MOS_COSMIC/tmp/locks"
+tmp_audio       = "${HOME}/MOS_COSMIC/tmp/audio"
+knowledge       = "${HOME}/MOS_COSMIC/knowledge"
+reports         = "${HOME}/MOS_COSMIC/reports"
+reports_drafts  = "${HOME}/MOS_COSMIC/reports/drafts"
+reports_submitted = "${HOME}/MOS_COSMIC/reports/submitted"
+scope           = "${HOME}/MOS_COSMIC/scope"
+findings        = "${HOME}/MOS_COSMIC/findings"
+wordlists       = "/usr/share/seclists"
+nuclei_templates = "${HOME}/nuclei-templates"
+gf_patterns     = "${HOME}/.gf"
+
+# ═══════════════════════════════════════════════════════════════════════
+# DATABASE
+# ═══════════════════════════════════════════════════════════════════════
+
+[database]
+engine          = "sqlite"                     # FOSS, zero external dependency
+primary         = "${HOME}/MOS_COSMIC/config/agents.db"
+findings_db     = "${HOME}/MOS_COSMIC/config/findings.db"
+knowledge_db    = "${HOME}/MOS_COSMIC/config/knowledge.db"
+context_atom    = "${HOME}/MOS_COSMIC/config/context_atom.json"
+raft_votes      = "raft_votes"
+ltm_embeddings  = "${HOME}/MOS_COSMIC/data/ltm_embeddings.npy"
+ltm_metadata    = "${HOME}/MOS_COSMIC/data/ltm_metadata.json"
+ltm_retention   = 1000                         # Max entries in long-term memory
+
+# ═══════════════════════════════════════════════════════════════════════
+# PROTOCOL ZERO
+# ═══════════════════════════════════════════════════════════════════════
+
+[protocol_zero]
+kill_code       = "SOVEREIGN_HALT_7X9K2"       # Set MOS_KILL_CODE env var to trigger
+env_var         = "MOS_KILL_CODE"
+effect          = "HALT_ALL_LOOPS_SAVE_STATE"
+auto_restart    = false                         # NEVER. Kevin must restart manually.
+alert_on_trigger = true
+
+# ═══════════════════════════════════════════════════════════════════════
+# PEIG FRAMEWORK
+# ═══════════════════════════════════════════════════════════════════════
+
+[peig]
+min_score       = 0.70                         # Hard threshold. Below = discard.
+weight_P        = 0.20                         # Potential
+weight_E        = 0.30                         # Energy (hardware-aware)
+weight_I        = 0.20                         # Identity (sovereignty alignment)
+weight_G        = 0.30                         # Curvature (automation leverage)
+
+# Score thresholds for action decisions
+auto_execute_above = 0.90                      # Execute autonomously + log
+flag_above      = 0.80                         # Execute + flag for Kevin review
+execute_with_logging = 0.70                    # Execute with extra observability
+pause_range     = [0.50, 0.69]                 # Pause, return to RED audit
+discard_below   = 0.50                         # Discard + explain
+
+# ═══════════════════════════════════════════════════════════════════════
+# HARDWARE TREATY — GTX 1070 VRAM ARBITRATION
+# ═══════════════════════════════════════════════════════════════════════
+
+[hardware]
+gpu_model       = "GTX_1070"
+vram_total_gb   = 8.0
+vram_safety_buffer_gb = 1.0                    # Never use below this
+cuda_compute    = "6.1"                        # Pascal architecture
+
+# VRAM budget per organ (can't exceed total - buffer)
+vram_harvester_gb  = 4.0                       # faster-whisper transcription
+vram_merger_gb     = 2.0                       # EasyOCR
+vram_compressor_gb = 3.0                       # NVENC video encoding
+vram_hunter_gb     = 0.0                       # All CPU-bound tools
+
+# Arbitration priority (lower number = higher priority)
+priority_harvester  = 1
+priority_merger     = 2
+priority_compressor = 3
+priority_hunter     = 4                        # Hunting always safe (CPU only)
+
+lock_timeout_seconds = 3600                    # Stale lock cleanup threshold
+
+# ═══════════════════════════════════════════════════════════════════════
+# AUTHORITY TIERS
+# ═══════════════════════════════════════════════════════════════════════
+
+[authority]
+# Tier 0: Fully autonomous, no approval
+tier_0_examples = ["passive_recon", "dns_lookup", "shodan_query", "google_dork", "read_db"]
+
+# Tier 1: Autonomous with logging
+tier_1_examples = ["write_findings_db", "run_subfinder", "run_httpx", "run_waybackurls", "draft_report"]
+
+# Tier 2: Kevin must confirm before execution
+tier_2_examples = ["run_nuclei", "run_nmap", "run_ffuf", "run_sqlmap", "run_dalfox"]
+tier_2_prompt   = "Action requires Kevin's confirmation. Awaiting approval: Y/N"
+
+# Tier 3: Kevin explicit approval + audit log
+tier_3_examples = ["submit_report", "create_account", "financial_action", "pii_access"]
+tier_3_require_explicit = true
+tier_3_log_format = "AUDIT: Kevin explicitly approved [action] at [timestamp]"
+
+# Tier 4: Kevin + policy check + kill-switch armed
+tier_4_examples = ["multi_target_campaign", "cross_system_orchestration"]
+
+# Hard stops — no tier override possible
+hard_stop_conditions = [
+    "target_not_in_scope",
+    "program_prohibits_automation",
+    "protocol_zero_active",
+    "out_of_scope_domain",
+    "illegal_action_detected",
+    "peig_i_score_zero"
+]
+
+# ═══════════════════════════════════════════════════════════════════════
+# BUG BOUNTY HUNTER CONFIG
+# ═══════════════════════════════════════════════════════════════════════
+
+[hunter]
+# Active program (update when starting a new hunt)
+active_program_file = "${HOME}/MOS_COSMIC/scope/active_program.json"
+
+# Hunting behavior
+max_concurrent_scans = 2                       # Respect target servers
+default_rate_limit   = 50                      # Requests per second (conservative)
+aggressive_rate_limit = 100                    # Only with program permission
+passive_only_default = true                    # Start passive, Kevin approves active
+
+# Auto-pause conditions
+pause_on_waf_detection = true                  # Don't fight WAFs (respectful)
+pause_on_error_spike   = true                  # If error rate >20%, pause
+pause_on_scope_ambiguity = true                # Ask Kevin when unsure
+
+# Report settings
+auto_draft_on_confirmed_high = true            # Auto-draft reports for High+
+auto_draft_on_confirmed_critical = true
+notify_kevin_on_critical = true                # Immediate alert
+
+# Severity scoring (align with CVSS)
+severity_critical_min_cvss = 9.0
+severity_high_min_cvss     = 7.0
+severity_medium_min_cvss   = 4.0
+severity_low_min_cvss      = 0.1
+
+# ═══════════════════════════════════════════════════════════════════════
+# TOOL REGISTRY — All external tools the system uses
+# ═══════════════════════════════════════════════════════════════════════
+
+[tools.recon_passive]
+subfinder       = { cmd = "subfinder", install = "go install github.com/projectdiscovery/subfinder/v2/cmd/subfinder@latest", peig_e = 0.95 }
+amass           = { cmd = "amass", install = "go install github.com/owasp-amass/amass/v4/...@master", peig_e = 0.75 }
+assetfinder     = { cmd = "assetfinder", install = "go install github.com/tomnomnom/assetfinder@latest", peig_e = 0.95 }
+shodan_cli      = { cmd = "shodan", install = "pip install shodan --break-system-packages", peig_e = 1.0 }
+waybackurls     = { cmd = "waybackurls", install = "go install github.com/tomnomnom/waybackurls@latest", peig_e = 0.95 }
+gau             = { cmd = "gau", install = "go install github.com/lc/gau/v2/cmd/gau@latest", peig_e = 0.95 }
+
+[tools.recon_active]
+httpx           = { cmd = "httpx", install = "go install github.com/projectdiscovery/httpx/cmd/httpx@latest", tier = 1, peig_e = 0.90 }
+nmap            = { cmd = "nmap", install = "sudo apt install nmap", tier = 2, peig_e = 0.70 }
+masscan         = { cmd = "masscan", install = "sudo apt install masscan", tier = 2, peig_e = 0.65 }
+whatweb         = { cmd = "whatweb", install = "sudo apt install whatweb", tier = 1, peig_e = 0.90 }
+wafw00f         = { cmd = "wafw00f", install = "pip install wafw00f --break-system-packages", tier = 1, peig_e = 0.90 }
+
+[tools.vuln_scan]
+nuclei          = { cmd = "nuclei", install = "go install github.com/projectdiscovery/nuclei/v3/cmd/nuclei@latest", tier = 2, peig_e = 0.65 }
+nikto           = { cmd = "nikto", install = "sudo apt install nikto", tier = 2, peig_e = 0.60 }
+wpscan          = { cmd = "wpscan", install = "sudo gem install wpscan", tier = 2, peig_e = 0.65 }
+sqlmap          = { cmd = "sqlmap", install = "sudo apt install sqlmap", tier = 2, peig_e = 0.60 }
+dalfox          = { cmd = "dalfox", install = "go install github.com/hahwul/dalfox/v2@latest", tier = 2, peig_e = 0.65 }
+
+[tools.fuzzing]
+ffuf            = { cmd = "ffuf", install = "go install github.com/ffuf/ffuf/v2@latest", tier = 2, peig_e = 0.70 }
+gobuster        = { cmd = "gobuster", install = "sudo apt install gobuster", tier = 2, peig_e = 0.70 }
+feroxbuster     = { cmd = "feroxbuster", install = "sudo apt install feroxbuster", tier = 2, peig_e = 0.70 }
+
+[tools.parameter]
+arjun           = { cmd = "arjun", install = "pip install arjun --break-system-packages", tier = 1, peig_e = 0.85 }
+gf              = { cmd = "gf", install = "go install github.com/tomnomnom/gf@latest", tier = 0, peig_e = 1.0 }
+qsreplace       = { cmd = "qsreplace", install = "go install github.com/tomnomnom/qsreplace@latest", tier = 1, peig_e = 0.95 }
+
+[tools.infrastructure]
+interactsh      = { cmd = "interactsh-client", install = "go install github.com/projectdiscovery/interactsh/cmd/interactsh-client@latest", tier = 1, peig_e = 0.85 }
+subjack         = { cmd = "subjack", install = "go install github.com/haccer/subjack@latest", tier = 1, peig_e = 0.85 }
+
+[tools.wordlists]
+seclists_dir    = "/usr/share/seclists"
+common_dirs     = "/usr/share/seclists/Discovery/Web-Content/common.txt"
+raft_dirs       = "/usr/share/seclists/Discovery/Web-Content/raft-medium-directories.txt"
+subdomains_5k   = "/usr/share/seclists/Discovery/DNS/subdomains-top1million-5000.txt"
+subdomains_20k  = "/usr/share/seclists/Discovery/DNS/subdomains-top1million-20000.txt"
+burp_params     = "/usr/share/seclists/Discovery/Web-Content/burp-parameter-names.txt"
+api_endpoints   = "/usr/share/seclists/Discovery/Web-Content/api/api-endpoints.txt"
+passwords_top   = "/usr/share/seclists/Passwords/Common-Credentials/top-passwords-shortlist.txt"
+
+# ═══════════════════════════════════════════════════════════════════════
+# MOS ORGANS — Internal subsystem registry
+# ═══════════════════════════════════════════════════════════════════════
+
+[organs.harvester]
+module          = "core.mos_harvester"
+authority_tier  = 2
+vram_gb         = 4.0
+model_size      = "base"
+compute_type    = "int8"
+device          = "cuda"
+bus_inbound     = "tcp://127.0.0.1:5554"
+auto_start      = true
+peig_min        = 0.70
+
+[organs.merger]
+module          = "core.mos_merger"
+authority_tier  = 2
+vram_gb         = 2.0
+ocr_dpi         = 300
+ocr_gpu         = true
+ocr_confidence  = 0.4
+auto_start      = false
+peig_min        = 0.70
+
+[organs.compressor]
+module          = "core.mos_compressor"
+authority_tier  = 2
+video_codec     = "libx265"
+video_crf_tech  = 24
+video_crf_cin   = 28
+video_preset    = "faster"
+image_webp_q    = 80
+text_algo       = "zstd"
+text_level      = 9
+auto_start      = false
+idle_trigger    = true                         # Run during idle hours only
+peig_min        = 0.70
+
+[organs.hunter]
+module          = "core.mos_hunter"
+authority_tier  = 2                            # Requires Kevin confirm for active scans
+vram_gb         = 0.0                          # CPU-only tools
+auto_start      = true                         # Always starts with system
+passive_auto    = true                         # Passive recon runs automatically
+active_requires_confirm = true                 # Active scanning needs Kevin's OK
+peig_min        = 0.70
+
+[organs.safety]
+module          = "core.mos_safety"
+authority_tier  = 0
+love_threshold  = 0.70
+protocol_zero_auto = true
+peig_min        = 1.0                          # Safety organ never bypassed
+
+[organs.sentinel]
+module          = "core.mos_sentinel"
+authority_tier  = 0
+watch_interval_sec = 30
+peig_min        = 0.90
+
+[organs.memory]
+module          = "core.mos_memory"
+authority_tier  = 1
+ltm_retention   = 1000
+ltm_min_confidence = 0.10
+ltm_sim_threshold  = 0.70
+embedding_dims  = 16
+peig_min        = 0.70
+
+[organs.daemon]
+module          = "core.mos_daemon"
+authority_tier  = 0
+homeostasis_interval_sec = 60
+peig_min        = 0.90
+
+# ═══════════════════════════════════════════════════════════════════════
+# LOGGING
+# ═══════════════════════════════════════════════════════════════════════
+
+[logging]
+level           = "INFO"
+format          = "%(asctime)s [%(name)s] %(levelname)s %(message)s"
+rotation        = "daily"
+retention_days  = 30
+log_all_peig_scores = true
+log_all_tier_decisions = true
+alert_on_critical_finding = true
+alert_on_protocol_zero    = true
+
+# Alert channels (Kevin's configured destinations)
+alert_method    = "file"                       # Options: file | desktop_notification | zmq
+alert_file      = "${HOME}/MOS_COSMIC/logs/alerts.log"
+
+# ═══════════════════════════════════════════════════════════════════════
+# CONTEXT PERSISTENCE (Anti-Confusion System)
+# ═══════════════════════════════════════════════════════════════════════
+
+[context]
+atom_file       = "${HOME}/MOS_COSMIC/config/context_atom.json"
+save_on_shutdown = true
+save_interval_sec = 300                        # Auto-save every 5 minutes
+load_on_startup  = true
+require_kevin_confirm_on_resume = true         # Always confirm phase before resuming Tier 2+
+max_confusion_threshold = 0                    # Zero tolerance for ambiguous state
+
+# Required fields in context atom
+required_fields = [
+    "session_id",
+    "timestamp",
+    "active_program",
+    "current_phase",
+    "last_completed_step",
+    "next_step",
+    "pending_findings",
+    "reports_awaiting_review"
+]
+
+# Phase state machine (valid transitions only)
+valid_phases = [
+    "IDLE",
+    "PASSIVE_RECON",
+    "AWAITING_KEVIN_ACTIVE_APPROVAL",
+    "ACTIVE_SCAN",
+    "TRIAGE",
+    "REPORT_DRAFTING",
+    "AWAITING_KEVIN_REVIEW",
+    "REPORT_SUBMITTED",
+    "PROTOCOL_ZERO"
+]
+
+# ═══════════════════════════════════════════════════════════════════════
+# ANTI-HALLUCINATION RULES
+# ═══════════════════════════════════════════════════════════════════════
+
+[anti_hallucination]
+require_proof_for_vuln_claim = true            # Never claim vuln without reproducible PoC
+require_tool_output_for_finding = true         # Must have actual tool output
+false_positive_label = "UNCONFIRMED"           # Label uncertain findings clearly
+scope_ambiguity_pause = true                   # Pause and ask Kevin if scope unclear
+log_all_tool_failures = true                   # No silent failures
+no_silent_success     = true                   # Always log what was actually found
+
+# ═══════════════════════════════════════════════════════════════════════
+# BUG BOUNTY PLATFORMS (Kevin manages accounts)
+# ═══════════════════════════════════════════════════════════════════════
+
+[platforms]
+[platforms.hackerone]
+url             = "https://hackerone.com"
+api_base        = "https://api.hackerone.com/v1"
+api_key_env     = "HACKERONE_API_KEY"          # Kevin sets this env var
+avg_triage_days = 7
+report_format   = "markdown"
+
+[platforms.bugcrowd]
+url             = "https://bugcrowd.com"
+api_base        = "https://api.bugcrowd.com"
+api_key_env     = "BUGCROWD_API_KEY"
+avg_triage_days = 14
+report_format   = "markdown"
+
+[platforms.intigriti]
+url             = "https://intigriti.com"
+api_key_env     = "INTIGRITI_API_KEY"
+avg_triage_days = 10
+report_format   = "markdown"
+
+# ═══════════════════════════════════════════════════════════════════════
+# ENVIRONMENT VARIABLES REFERENCE
+# ═══════════════════════════════════════════════════════════════════════
+
+[env_vars]
+# Required
+MOS_BASE_DIR            = "${HOME}/MOS_COSMIC"
+
+# Protocol Zero
+MOS_KILL_CODE           = ""                   # Set to SOVEREIGN_HALT_7X9K2 to trigger
+
+# Platform API Keys (Kevin sets these)
+HACKERONE_API_KEY       = ""
+BUGCROWD_API_KEY        = ""
+INTIGRITI_API_KEY       = ""
+
+# OSINT API Keys (Kevin sets these — all free tier available)
+SHODAN_API_KEY          = ""
+SECURITYTRAILS_API_KEY  = ""
+VIRUSTOTAL_API_KEY      = ""
+CENSYS_API_KEY          = ""
+GITHUB_TOKEN            = ""                   # For GitHub dorking (free)
+
+# Hardware
+COMPRESS_GPU_ENCODE     = "auto"
+COMPRESS_VIDEO_CODEC    = "libx265"
+
+# ═══════════════════════════════════════════════════════════════════════
+# ROLLBACK REGISTRY — Every major action has a rollback
+# ═══════════════════════════════════════════════════════════════════════
+
+[rollback]
+nuclei_scan     = "pkill nuclei"
+ffuf_scan       = "pkill ffuf && rm -f /tmp/ffuf_*.json"
+nmap_scan       = "pkill nmap"
+db_write        = "SQLite BEGIN/ROLLBACK transaction"
+report_draft    = "rm ${HOME}/MOS_COSMIC/reports/drafts/draft_*.md"
+full_confusion  = ["load context_atom.json", "confirm phase with Kevin", "restart from last_completed_step"]
+protocol_zero   = ["pkill -f mos_", "systemctl stop mos_daemon", "save state", "alert Kevin"]
+
+# ═══════════════════════════════════════════════════════════════════════
+# INSTALLATION VALIDATION CHECKLIST
+# ═══════════════════════════════════════════════════════════════════════
+
+[validation]
+# Run: python -c "import mos_validate; mos_validate.check_all()"
+required_binaries = [
+    "subfinder", "httpx", "nuclei", "ffuf",
+    "waybackurls", "gau", "qsreplace", "gf",
+    "nmap", "nikto", "sqlmap", "whatweb",
+    "wafw00f", "dalfox", "subjack"
+]
+required_python_packages = [
+    "shodan", "arjun", "faster_whisper", "easyocr",
+    "fitz", "fpdf", "tqdm", "zstandard", "zmq"
+]
+required_paths = [
+    "${HOME}/MOS_COSMIC/config",
+    "${HOME}/MOS_COSMIC/logs",
+    "${HOME}/MOS_COSMIC/vault",
+    "${HOME}/MOS_COSMIC/scope",
+    "${HOME}/MOS_COSMIC/findings",
+    "${HOME}/MOS_COSMIC/reports/drafts",
+    "/usr/share/seclists",
+    "${HOME}/nuclei-templates"
+]
+required_env_vars = ["MOS_BASE_DIR"]
+optional_env_vars = ["SHODAN_API_KEY", "HACKERONE_API_KEY", "GITHUB_TOKEN"]
